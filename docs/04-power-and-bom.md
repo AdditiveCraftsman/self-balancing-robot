@@ -23,6 +23,10 @@
 | 100 uF electrolytic, 35 V preferred (25 V min) | 2 | reuse if rating is OK |
 | 10 k 1/4 W | 1 | reuse |
 | Wire: 20-22 AWG for 12 V / power GND, 24-26 AWG for logic | - | |
+| 1x4 male header (J5 serial), 2x2 male header + 2 jumper shunts (JP1) | 1 each | likely on hand |
+| Resistors 2.2 k and 3.3 k 1/4 W (TX divider) | 1 each | unknown |
+| HC-05 Bluetooth module (Android phone remote) | 1 | to source |
+| nRF24L01+ x2 (robot + handheld), 3.3 V regulator, 10 uF + 100 nF caps | later | to source; handheld uses the spare Uno or Nano |
 
 ## Battery pack (plan)
 - Molicel P26A 18650 x3 (2600 mAh, 25 A continuous), 18650batterystore.com.

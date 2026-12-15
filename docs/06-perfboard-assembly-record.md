@@ -25,7 +25,12 @@ Canonical files: this doc; `hardware/perfboard/layout_concept.py` (source of pos
 | J4 | JST 4-pin, motor on U3 | same | (23,22..19) | |
 | C1, C2 | 100 uF electrolytic, 35 V preferred | rating of current caps unknown | C1 + (10,25), - (10,26); C2 + (22,25), - (22,26) | **polarity: stripe = minus** |
 | R1 | 10 k 1/4 W, lying | reuse | (13,24) EN, (13,20) +5V | |
-| rsv | R2/R3 battery divider to A0 | parked | area c20-23, r1-6 | decide with power design |
+| J5 | 1x4 male header, universal serial (HC-05 now; ESP-01 adapter / iBUS receiver later) | added 2026-12-15 | RX_in (0,12), TX_out (0,13), GND (0,14), +5V (0,15) | TX_out is 3.0 V logic (divider). Module TX -> RX_in is passed straight to Nano D0 |
+| JP1 | 2x2 male header + 2 jumper shunts, upload jumper | added 2026-12-15 | TX pair (5,13)-(4,13), RX pair (5,12)-(4,12); shunts sit horizontally | **remove both shunts before every USB upload** (D0/D1 shared with the USB chip) |
+| R4 | 2.2 k 1/4 W, end-standing | divider top | (3,13) TX_J, (2,13) TX_OUT | 5 V x 3.3/5.5 = 3.0 V at J5.TX_out |
+| R5 | 3.3 k 1/4 W, end-standing | divider bottom | (2,14) TX_OUT, (1,14) GND | |
+| rsv | nRF24L01+ (2x4) + 3.3 V regulator + 10 uF/100 nF at the module | reserved 2026-12-15 | area c20-23, r0-6 (near D9-D13 at c19-22) | not placed; module likely stands vertical; antenna at the board edge |
+| rsv | R2/R3 battery divider to A0 | parked | area c0-6, r1-6 | decide with power design (moved 2026-12-15 to free the corner near the SPI pins) |
 
 Female headers needed: 2x15 + 4x8 + 1x8 = 70 positions. From 20-pin strips with one pin lost per cut: 5 strips.
 
@@ -41,9 +46,13 @@ Female headers needed: 2x15 + 4x8 + 1x8 = 70 positions. From 20-pin strips with 
 | STEP_L / DIR_L | U1.D3 -> U2.STP, U1.D4 -> U2.DIR | |
 | STEP_R / DIR_R | U1.D5 -> U3.STP, U1.D6 -> U3.DIR | |
 | SDA / SCL | U1.A4 -> U4.SDA, U1.A5 -> U4.SCL | short, straight, away from motor leads |
+| TX_N / TX_J | U1.TX (D1) -> JP1 -> R4 | 5 V logic |
+| TX_OUT | R4.2, R5.1, J5.TX_out | 3.0 V logic to the module RX |
+| RX_N / RX_EXT | J5.RX_in -> JP1 -> U1.RX (D0) | module TX to Nano RX; run RX_EXT (0,12)-(4,12) as insulated wire, it passes next to J2 +5V and TX_OUT pads |
+| GND_L / +5V | also J5.GND, R5.2, J5.+5V | |
 | ML_1A..ML_2B | U2 1A/1B/2A/2B -> J3 | |
 | MR_1A..MR_2B | U3 1A/1B/2A/2B -> J4 | |
-| Unconnected | FLT, second motor-side GND (internally tied on carrier), Nano VIN, 3V3, AREF, D2, D8-D13, A0-A3, A6, A7, TX, RX; GY-521 XDA, XCL, AD0 (0x68), INT | |
+| Unconnected | FLT, second motor-side GND (internally tied on carrier), Nano VIN, 3V3, AREF, D2, D8 (D9-D13 reserved for nRF24), A0-A3, A6, A7; GY-521 XDA, XCL, AD0 (0x68), INT | |
 
 Ratsnest totals and adjacency list: `hardware/perfboard/check_report.txt`.
 
@@ -59,6 +68,11 @@ Why B: the noisy, high-current wiring (12 V, motor coils) stays in the top half 
 - No two parts share a hole; all pins inside the grid; no body past the board edge.
 - No 3D box overlap between bodies, using **nominal** sizes and heights (female header 8.5 mm, module PCB 1.6 mm, JST 7 mm, cap 6.3 x 11 mm). Not measured.
 - Adjacent pads on different nets (bridge risk, isolation-test list): driver M2 (+5V) next to M1 (GND) and EN next to M0 (GND) on both drivers; VMOT next to GND on both drivers; adjacent JST and Nano pins. Full list in `check_report.txt`.
+
+## Serial header notes (2026-12-15)
+- HC-05: VCC on J5.+5V (the common breakout boards have their own 3.3 V regulator; check yours), RX gets 3.0 V from the divider. HC-05 TX (3.3 V) into Nano RX is above the 3.0 V input-high threshold but marginal on CH340 clones (a 1 k resistor from the USB chip also sits on D0): test at your baud rate before relying on it.
+- Never use SoftwareSerial in the balance firmware: it holds interrupts off per byte and would disturb the Timer2 step ISR.
+- Link-loss rule for any remote: no valid packet for about 0.5 s (initial value, tune later) -> drive command zero.
 
 ## Open questions (block routing)
 1. DRV8825 motor-side silkscreen order on your boards (doc 01 vs Pololu disagree).
@@ -79,4 +93,5 @@ Why B: the noisy, high-current wiring (12 V, motor coils) stays in the top half 
 | 6 Powered stages | reuse docs/01 Stages 1-5 on the board (`i2c_scanner`, `en_kill_test`, VREF) | 0x68; kill test A-D pass |
 
 ## Learning record
+2026-12-15: added J5 universal serial header, JP1 upload jumper, R4/R5 divider; reserved nRF24 corner near D9-D13; moved battery divider reservation to c0-6. Script check after the change: no hole clash, no edge or 3D box overlap, 100 holes used.
 2026-12-15: concept B chosen over a mirrored-driver layout because same-orientation drivers put both VMOT/GND pins on one row. Driver pin-order conflict found between doc 01 and Pololu; routing waits for the silkscreen.

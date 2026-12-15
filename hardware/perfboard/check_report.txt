@@ -1,10 +1,10 @@
 == nets (members, ratsnest length in holes) ==
 +12V            5 pins   27 holes  U2.VMOT, U3.VMOT, J1.+12V, C1.+, C2.+
-+5V            10 pins   39 holes  U1.5V, U2.M2, U2.RST, U2.SLP, U3.M2, U3.RST, U3.SLP, U4.VCC, J2.+5V, R1.2
++5V            11 pins   45 holes  U1.5V, U2.M2, U2.RST, U2.SLP, U3.M2, U3.RST, U3.SLP, U4.VCC, J2.+5V, R1.2, J5.+5V
 DIR_L           2 pins   14 holes  U1.D4, U2.DIR
 DIR_R           2 pins    4 holes  U1.D6, U3.DIR
 EN              4 pins   24 holes  U1.D7, U2.EN, U3.EN, R1.1
-GND_L           8 pins   49 holes  U1.GND, U1.GND, U2.M0, U2.M1, U3.M0, U3.M1, U4.GND, J2.GND
+GND_L          10 pins   54 holes  U1.GND, U1.GND, U2.M0, U2.M1, U3.M0, U3.M1, U4.GND, J2.GND, J5.GND, R5.2
 GND_P           5 pins   30 holes  U2.GND, U3.GND, J1.GND, C1.-, C2.-
 ML_1A           2 pins    3 holes  U2.1A, J3.3
 ML_1B           2 pins    3 holes  U2.1B, J3.4
@@ -14,10 +14,15 @@ MR_1A           2 pins    3 holes  U3.1A, J4.3
 MR_1B           2 pins    3 holes  U3.1B, J4.4
 MR_2A           2 pins    3 holes  U3.2A, J4.2
 MR_2B           2 pins    3 holes  U3.2B, J4.1
+RX_EXT          2 pins    4 holes  JP1.RX_J, J5.RX_in
+RX_N            2 pins    6 holes  U1.RX, JP1.RX_N
 SCL             2 pins    3 holes  U1.A5, U4.SCL
 SDA             2 pins    3 holes  U1.A4, U4.SDA
 STEP_L          2 pins   14 holes  U1.D3, U2.STP
 STEP_R          2 pins    4 holes  U1.D5, U3.STP
+TX_J            2 pins    1 holes  JP1.TX_J, R4.1
+TX_N            2 pins    4 holes  U1.TX, JP1.TX_N
+TX_OUT          3 pins    3 holes  J5.TX_out, R4.2, R5.1
 VBAT_SENSE(rsv)  1 pins    0 holes  U1.A0
 == problems ==
 none
@@ -31,10 +36,20 @@ J3.4(ML_1B) | J3.3(ML_1A)
 J4.2(MR_2A) | J4.1(MR_2B)
 J4.3(MR_1A) | J4.2(MR_2A)
 J4.4(MR_1B) | J4.3(MR_1A)
+J5.GND(GND_L) | J5.+5V(+5V)
+J5.RX_in(RX_EXT) | J5.TX_out(TX_OUT)
+J5.TX_out(TX_OUT) | J5.GND(GND_L)
+JP1.RX_J(RX_EXT) | JP1.RX_N(RX_N)
+JP1.RX_J(RX_EXT) | JP1.TX_J(TX_J)
+JP1.RX_N(RX_N) | JP1.TX_N(TX_N)
+JP1.TX_J(TX_J) | JP1.TX_N(TX_N)
+R4.2(TX_OUT) | R4.1(TX_J)
+R5.2(GND_L) | R5.1(TX_OUT)
 U1.A:D3(STEP_L) | U1.A:D4(DIR_L)
 U1.A:D4(DIR_L) | U1.A:D5(STEP_R)
 U1.A:D5(STEP_R) | U1.A:D6(DIR_R)
 U1.A:D6(DIR_R) | U1.A:D7(EN)
+U1.A:TX(TX_N) | U1.A:RX(RX_N)
 U1.B:A5(SCL) | U1.B:A4(SDA)
 U2.1A(ML_1A) | U2.2A(ML_2A)
 U2.1B(ML_1B) | U2.1A(ML_1A)
@@ -57,4 +72,4 @@ U3.STP(STEP_R) | U3.SLP(+5V)
 U4.GND(GND_L) | U4.SCL(SCL)
 U4.SCL(SCL) | U4.SDA(SDA)
 U4.VCC(+5V) | U4.GND(GND_L)
-holes used: 88 of 720
+holes used: 100 of 720

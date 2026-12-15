@@ -44,6 +44,7 @@ Battery cells, holder, charger: in transit since Sep; none arrived as of 2026-10
 - FLT left unconnected. Basis: Pololu's carrier ties FAULT to SLEEP through 10 k and has a 1.5 k series resistor; nothing needed on our side. Generic carriers assumed similar (not measured).
 - Blocking sketches are bench-only.
 - 2026-12-15: repo created (public); perfboard main board on the 70 x 90 mm (24 x 30 hole) single-sided board, all modules in female headers, motors on JST connectors, 12 V screw terminal, 5 V input header for a future buck. Blender model: perfboard only for now.
+- 2026-12-15: controller stays the Nano (ESP8266 rejected as main controller: WiFi jitter risk on step timing, 3.3 V logic, all verified work is on the Nano). Remote control: phone (Android) over Bluetooth HC-05 first, on a universal 4-pin serial header J5 (5V, GND, TX at 3.0 V via divider, RX) with upload jumper JP1 on D0/D1. Later upgrade chosen: nRF24L01+ on SPI (CE D9, CSN D10, D11-D13) with a DIY joystick handheld; space reserved on rev A. Any remote needs a firmware link-loss timeout that zeroes the drive command.
 
 ## Corrections to earlier guidance (do not repeat)
 - RST and SLP must be HIGH (tied to 5 V). No separate logic VDD pin on this carrier.
@@ -63,7 +64,9 @@ Battery cells, holder, charger: in transit since Sep; none arrived as of 2026-10
 
 ## Parked ideas
 - MPU INT to D2 (YABR does not need it).
-- Serial header (TX/RX/5V/GND) for a future remote.
+- HC-05 phone remote + Android app (after first balance; header J5 is on rev A).
+- nRF24L01+ link + DIY joystick handheld (Uno or spare Nano as transmitter). Separate sub-project after the HC-05 remote works. Check Nordic datasheet for 5 V tolerance of the logic pins before wiring.
+- ESP-01 WiFi bridge (fits J5 via a 5 V ESP-01 adapter).
 - Battery voltage divider to A0 (space reserved on the perfboard; decide with the power design).
 
 ## Working preferences for this build

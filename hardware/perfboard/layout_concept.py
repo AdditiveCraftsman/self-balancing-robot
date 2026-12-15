@@ -45,7 +45,8 @@ PCB_T = 1.6
 # Row A (r=14) k=0..14 left->right; Row B (r=8). Pin 1 (TX) at the end away from USB.
 rowA = ["TX", "RX", "RST", "GND", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12"]
 rowB = ["VIN", "GND", "RST", "5V", "A7", "A6", "A5", "A4", "A3", "A2", "A1", "A0", "AREF", "3V3", "D13"]
-netA = {"GND": "GND_L", "D3": "STEP_L", "D4": "DIR_L", "D5": "STEP_R", "D6": "DIR_R", "D7": "EN"}
+netA = {"GND": "GND_L", "D3": "STEP_L", "D4": "DIR_L", "D5": "STEP_R", "D6": "DIR_R", "D7": "EN",
+        "TX": "TX_N", "RX": "RX_N"}
 netB = {"GND": "GND_L", "5V": "+5V", "A5": "SCL", "A4": "SDA", "A0": "VBAT_SENSE(rsv)"}
 add_pins("U1", [f"A:{n}" for n in rowA], [(8 + k, 14) for k in range(15)], [netA.get(n, "NC") for n in rowA])
 add_pins("U1", [f"B:{n}" for n in rowB], [(8 + k, 8) for k in range(15)], [netB.get(n, "NC") for n in rowB])
@@ -99,8 +100,25 @@ for ref, c in (("C1", 10), ("C2", 22)):
 add_pins("R1", ["1", "2"], [(13, 24), (13, 20)], ["EN", "+5V"])                  # 10 k, lying, 4-hole span
 body_from_holes("R1", 13, 20, 13, 24, 2.4, 6.3, 0, 3.0, "R1 10k")
 
-# reserved area for the battery divider (R2/R3 to A0) - not placed yet
-RESERVED = [("R2/R3 rsv", 20, 1, 23, 6)]
+# ---------------- universal serial header + upload jumper (added 2026-12-15) ----------------
+# J5 takes HC-05 (now), ESP-01 adapter or an iBUS receiver (later). Nano TX is 5 V, so the
+# header TX pin goes through divider R4/R5 (2.2k / 3.3k -> 5 V x 3.3/5.5 = 3.0 V).
+# JP1: 2x2 male header, two jumper shunts. Remove BOTH shunts before uploading over USB
+# (D0/D1 are shared with the Nano's USB-serial chip).
+add_pins("JP1", ["TX_N", "TX_J", "RX_N", "RX_J"], [(5, 13), (4, 13), (5, 12), (4, 12)],
+         ["TX_N", "TX_J", "RX_N", "RX_EXT"])
+body_from_holes("JP1", 4, 12, 5, 13, 5.08, 5.08, 0, 8.5, "JP1 upload")
+add_pins("J5", ["RX_in", "TX_out", "GND", "+5V"], [(0, 12), (0, 13), (0, 14), (0, 15)],
+         ["RX_EXT", "TX_OUT", "GND_L", "+5V"])
+body_from_holes("J5", 0, 12, 0, 15, 2.5, 4 * P, 0, 8.5, "J5 serial")
+add_pins("R4", ["1", "2"], [(3, 13), (2, 13)], ["TX_J", "TX_OUT"])     # 2.2k, end-standing
+body_from_holes("R4", 2, 13, 3, 13, 5.0, 2.4, 0, 8.0, "R4")
+add_pins("R5", ["1", "2"], [(2, 14), (1, 14)], ["TX_OUT", "GND_L"])    # 3.3k, end-standing
+body_from_holes("R5", 1, 14, 2, 14, 5.0, 2.4, 0, 8.0, "R5")
+
+# reserved areas - not placed yet
+RESERVED = [("nRF24 + 3V3 rsv\n(CE D9, CSN D10,\nSPI D11-D13)", 20, 0, 23, 6),
+            ("VBAT div rsv\n(R2/R3 -> A0)", 0, 1, 6, 6)]
 
 # ---------------- checks ----------------
 report = []
