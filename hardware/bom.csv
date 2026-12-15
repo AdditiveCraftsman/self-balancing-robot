@@ -1,0 +1,22 @@
+ref,part,qty,status,notes
+U1,Arduino Nano V3 (ATmega328P),1,have,in 2x15 female header
+U2,DRV8825 StepStick with heat sink (R250) - D1,1,have,VREF 1.02 V
+U3,DRV8825 StepStick with heat sink (R250) - D2,1,have,VREF 0.99 V
+U4,GY-521 MPU-6050,1,have,I2C 0x68
+M1,NEMA17 #2 Creality BJ42D22-23V01,1,have,wheel; shaft has flat
+M2,NEMA17 #3 Creality BJ42D22-23V16,1,have,wheel; short shaft no flat
+PB1,Perfboard 70x90 mm 24x30 holes single-sided,1,have,
+H1,Female header 20-pin strip,5,have (count unconfirmed),2x15 + 4x8 + 1x8
+J1,Screw terminal 2-pos 5.08 mm,1,unknown,12 V in
+J2,Male header 2-pin,1,have?,5 V in for future buck
+J3-J4,JST 4-pin board header matching motor cables,2,unknown,series/pitch to confirm
+C1-C2,Electrolytic 100 uF 35 V,2,have (rating unknown),stripe = minus
+R1,Resistor 10 k 1/4 W,1,have,EN pull-up
+W1,Hook-up wire 20-22 AWG,-,have?,12 V and power GND
+W2,Hook-up wire 24-26 AWG,-,have?,logic
+BAT,Molicel P26A 18650,3,in transit,3S
+BMS,3S1P 40 A holder/BMS,1,in transit,
+CHG,3S charger 12.6 V,1,unsourced,verify 12.6 V
+F1,Inline fuse + holder,1,unsourced,size from measured current
+SW1,Main switch,1,unsourced,
+BUCK,12 V -> 5 V buck,1,unsourced,feeds J2
