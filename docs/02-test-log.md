@@ -17,7 +17,7 @@ Chronological. "Result" is what Carlos reported; "Inference" is Claude's and unv
 | 11 | EN rewiring + `en_kill_test` | EN to D7, 10 k pull-up | PASS A-D; RESET-held: shafts free (2026-10-13) | Pull-up works on these carriers |
 | 12 | Full staged rewire incl. GY-521 | doc 01 stages | PASS through Stage 5 | Then boards swapped: D1 = 1.02 V, D2 = 0.99 V |
 | 13 | MPU6050 pitch test, motors idle | `mpu6050_pitch_test` | **PENDING** | Step 1 |
-| 14 | CI compile, all 6 sketches | GitHub Actions, arduino-cli, `arduino:avr:nano` | see Actions tab (first run 2026-12-15) | Compile only, not hardware |
+| 14 | CI compile, all 6 sketches | GitHub Actions, arduino-cli, `arduino:avr:nano` | PASS 2026-12-15: all 6 compile, no sketch warnings. Largest: balance_skeleton 7974 B flash (25%), 452 B RAM (22%) | Compile only, not hardware |
 
 ## Quantization table (50 kHz tick, 3200 steps/rev at 1/16)
 ticks 31 gives 1613 sps; 15 gives 3333; 7 gives 7143; 6 gives 8333; 5 gives 10000; 4 gives 12500. Minimum 2 ticks enforced (DIR setup).
